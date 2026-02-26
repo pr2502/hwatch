@@ -4,14 +4,15 @@
 use ansi_parser::{AnsiParser, AnsiSequence, Output};
 use termwiz::cell::{Blink, Intensity, Underline};
 use termwiz::color::ColorSpec;
+use termwiz::escape::OperatingSystemCommand;
 use termwiz::escape::{
     csi::{Sgr, CSI},
     parser::Parser,
     Action, ControlCode,
 };
-use tui::style::{Color, Modifier, Style};
-use tui::text::{Span,Text};
 use tui::prelude::Line;
+use tui::style::{Color, Modifier, Style};
+use tui::text::{Span, Text};
 
 /// Converts ANSI-escaped strings to tui-rs compatible text
 pub fn bytes_to_text<'a, B: AsRef<[u8]>>(bytes: B) -> Text<'a> {
@@ -127,11 +128,18 @@ pub fn bytes_to_text<'a, B: AsRef<[u8]>>(bytes: B) -> Text<'a> {
                             let rgb_tuple = rgb.to_srgb_u8();
                             span_style =
                                 span_style.bg(Color::Rgb(rgb_tuple.0, rgb_tuple.1, rgb_tuple.2));
-                        },
+                        }
                     },
                     _ => {}
                 }
             }
+            Action::OperatingSystemCommand(osc) => match *osc {
+                OperatingSystemCommand::SetHyperlink(Some(hyperlink)) => {
+                    // TODO
+                    todo!()
+                }
+                _ => {}
+            },
             _ => {}
         }
     }
